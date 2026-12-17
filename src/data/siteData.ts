@@ -103,7 +103,7 @@ export const ABOUT_SECTION = {
   ],
   photos: [
     {
-      image: null as string | null,
+      image: '/images/about-bench.jpg' as string | null,
       label: 'SHOP PHOTO 1 — CALIBRATION WORKBENCH',
       hint: 'Recommended: 4:5 shot of your calibration bench or technician working',
       recommendedFile: 'public/images/about-bench.jpg',
@@ -128,7 +128,7 @@ export const SERVICES: ServiceItem[] = [
       'Balanced injection volume & return-flow testing',
       'Supports Denso, Bosch, Delphi & Piezo/Solenoid units',
     ],
-    image: null,
+    image: '/images/service-crdi.jpg',
     photoSlotLabel: 'SERVICE PHOTO — CRDI INJECTORS',
     photoSlotHint: '4:3 photo of Common Rail injectors on bench',
     recommendedFile: 'public/images/service-crdi.jpg',
@@ -143,7 +143,7 @@ export const SERVICES: ServiceItem[] = [
       'Mechanical VE rotary & inline pump calibration',
       'Restores pulling power and fuel efficiency',
     ],
-    image: null,
+    image: '/images/service-pump.jpg',
     photoSlotLabel: 'SERVICE PHOTO — INJECTION PUMP',
     photoSlotHint: '4:3 photo of diesel injection pump assembly',
     recommendedFile: 'public/images/service-pump.jpg',
