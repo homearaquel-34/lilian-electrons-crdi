@@ -1,5 +1,6 @@
 import { ArrowRight, MapPin, PanelRightOpen, Wrench } from 'lucide-react';
 import { COMPLETED_JOBS, PARTS_FOR_SALE } from '../data/siteData';
+import { resolveAssetUrl } from '../utils/asset';
 import type { PartsJobsSubTab } from './SideTabDrawer';
 
 interface ShowcaseSectionProps {
@@ -62,7 +63,7 @@ export function ShowcaseSection({ onOpenDrawer }: ShowcaseSectionProps) {
                 {job.image && (
                   <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#2A3033] bg-[#111415]">
                     <img
-                      src={job.image}
+                      src={resolveAssetUrl(job.image) ?? undefined}
                       alt={job.vehicle}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       loading="lazy"

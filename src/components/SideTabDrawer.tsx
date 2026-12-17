@@ -14,6 +14,7 @@ import {
   type PartItem,
 } from '../data/siteData';
 import { PhotoFrame } from './PhotoFrame';
+import { resolveAssetUrl } from '../utils/asset';
 
 export type SideTabSectionId = 'parts-and-jobs';
 export type PartsJobsSubTab = 'parts' | 'jobs';
@@ -83,7 +84,7 @@ function CompletedJobCard({ job }: { job: CompletedJobItem }) {
                 }`}
               >
                 <img
-                  src={src}
+                  src={resolveAssetUrl(src) ?? undefined}
                   alt={`${job.vehicle} thumbnail ${idx + 1}`}
                   className="h-full w-full object-cover"
                   loading="lazy"

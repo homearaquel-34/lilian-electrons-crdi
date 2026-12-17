@@ -1,4 +1,5 @@
 import { Wrench } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/asset';
 
 interface PhotoFrameProps {
   image: string | null;
@@ -19,7 +20,9 @@ export function PhotoFrame({
   theme = 'light',
   className = '',
 }: PhotoFrameProps) {
-  if (image) {
+  const resolvedImage = resolveAssetUrl(image);
+
+  if (resolvedImage) {
     return (
       <div
         className={`relative overflow-hidden border ${
@@ -27,7 +30,7 @@ export function PhotoFrame({
         } ${aspectClass} ${className}`}
       >
         <img
-          src={image}
+          src={resolvedImage}
           alt={alt}
           className="h-full w-full object-cover"
           loading="lazy"
