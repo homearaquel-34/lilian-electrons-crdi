@@ -8,10 +8,7 @@ import { ShowcaseSection } from './components/ShowcaseSection';
 import { BookingSection } from './components/BookingSection';
 import { Footer } from './components/Footer';
 import { PartsShopPage } from './components/PartsShopPage';
-import {
-  SideTabDrawer,
-  type PartsJobsSubTab,
-} from './components/SideTabDrawer';
+import { CompletedJobsPage } from './components/CompletedJobsPage';
 import { SERVICES, type PartItem } from './data/siteData';
 import {
   loadPartsInventory,
@@ -20,36 +17,35 @@ import {
   type SyncMode,
 } from './utils/partsStore';
 
-function getInitialView(): AppView {
-  return window.location.hash === '#/shop' ? 'shop' : 'home';
+function getViewFromHash(): AppView {
+  if (window.location.hash === '#/shop') return 'shop';
+  if (window.location.hash === '#/jobs') return 'jobs';
+  return 'home';
 }
 
 export function App() {
-  const [currentView, setCurrentView] = useState<AppView>(getInitialView);
+  const [currentView, setCurrentView] = useState<AppView>(getViewFromHash);
   const [parts, setParts] = useState<PartItem[]>(() => readLocalParts());
   const [syncMode, setSyncMode] = useState<SyncMode>('local');
   const [syncLoading, setSyncLoading] = useState(false);
 
   const [preselectedService, setPreselectedService] = useState(SERVICES[0].title);
   const [prefilledNotes, setPrefilledNotes] = useState('');
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerSubTab, setDrawerSubTab] = useState<PartsJobsSubTab>('jobs');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
-  // Sync URL hash <-> currentView so #/shop is bookmarkable & shareable
+  // Sync URL hash <-> currentView so #/shop and #/jobs are bookmarkable & shareable
   useEffect(() => {
     function handleHashChange() {
-      if (window.location.hash === '#/shop') {
-        setCurrentView('shop');
+      const next = getViewFromHash();
+      setCurrentView(next);
+      if (next !== 'home') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (currentView === 'shop') {
-        setCurrentView('home');
       }
     }
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, [currentView]);
+  }, []);
 
   // Load live inventory from Google Sheets (if configured) or local cache
   useEffect(() => {
@@ -72,8 +68,7 @@ export function App() {
   }
 
   function navigateToHome(anchorId?: string) {
-    setDrawerOpen(false);
-    if (window.location.hash === '#/shop') {
+    if (window.location.hash === '#/shop' || window.location.hash === '#/jobs') {
       window.history.pushState(null, '', window.location.pathname);
     }
     setCurrentView('home');
@@ -90,7 +85,6 @@ export function App() {
   }
 
   function openPartsShop() {
-    setDrawerOpen(false);
     setCurrentView('shop');
     if (window.location.hash !== '#/shop') {
       window.history.pushState(null, '', '#/shop');
@@ -98,9 +92,12 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function handleOpenDrawer(subTab: PartsJobsSubTab = 'jobs') {
-    setDrawerSubTab(subTab);
-    setDrawerOpen(true);
+  function openCompletedJobs() {
+    setCurrentView('jobs');
+    if (window.location.hash !== '#/jobs') {
+      window.history.pushState(null, '', '#/jobs');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function handleRequestQuote() {
@@ -116,17 +113,7 @@ export function App() {
     navigateToHome(`service-${serviceId}`);
   }
 
-  function handleInquirePart(part: PartItem) {
-    setDrawerOpen(false);
-    setPreselectedService('Quality Diesel Parts Buy & Sell');
-    setPrefilledNotes(
-      `Inquiring about part: ${part.name} (${part.code}) — ${part.compatibility}. Is this currently available and how much?`
-    );
-    navigateToHome('booking');
-  }
-
   function handleSellPartInquiry() {
-    setDrawerOpen(false);
     setPreselectedService('Quality Diesel Parts Buy & Sell');
     setPrefilledNotes(
       'I have surplus/usable diesel parts I would like to offer for sale. Please let me know how to send photos.'
@@ -145,7 +132,7 @@ export function App() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
         onNavigateHome={navigateToHome}
         onOpenPartsShop={openPartsShop}
-        onOpenCompletedJobs={() => handleOpenDrawer('jobs')}
+        onOpenCompletedJobs={openCompletedJobs}
         onSelectService={handleScrollToService}
         onRequestQuote={handleRequestQuote}
       />
@@ -171,6 +158,13 @@ export function App() {
               onSellPartInquiry={handleSellPartInquiry}
             />
           </main>
+        ) : currentView === 'jobs' ? (
+          <main>
+            <CompletedJobsPage
+              onBackHome={() => navigateToHome('top')}
+              onRequestQuote={handleRequestQuote}
+            />
+          </main>
         ) : (
           <main>
             <Hero onRequestQuote={handleRequestQuote} />
@@ -178,7 +172,7 @@ export function App() {
             <ServicesSection onSelectService={handleSelectService} />
             <ShowcaseSection
               partsCount={parts.length}
-              onOpenCompletedJobs={() => handleOpenDrawer('jobs')}
+              onOpenCompletedJobs={openCompletedJobs}
               onOpenPartsShop={openPartsShop}
             />
             <BookingSection
@@ -191,18 +185,9 @@ export function App() {
         <Footer
           onRequestQuote={handleRequestQuote}
           onOpenPartsShop={openPartsShop}
-          onOpenCompletedJobs={() => handleOpenDrawer('jobs')}
+          onOpenCompletedJobs={openCompletedJobs}
         />
       </div>
-
-      <SideTabDrawer
-        isOpen={drawerOpen}
-        activeSubTab={drawerSubTab}
-        onClose={() => setDrawerOpen(false)}
-        onSubTabChange={setDrawerSubTab}
-        onInquirePart={handleInquirePart}
-        onSellPartInquiry={handleSellPartInquiry}
-      />
     </div>
   );
 }

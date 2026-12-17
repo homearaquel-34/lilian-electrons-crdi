@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { COMPLETED_JOBS, SERVICES, SHOP_INFO } from '../data/siteData';
 
-export type AppView = 'home' | 'shop';
+export type AppView = 'home' | 'shop' | 'jobs';
 
 interface LeftSidebarProps {
   currentView: AppView;
@@ -55,7 +55,12 @@ export function LeftSidebar({
 
   const sidebarContent = (isMobileDrawer: boolean) => {
     const isMini = !isMobileDrawer && collapsed;
-    const activeKey = currentView === 'shop' ? 'shop' : activeAnchor;
+    const activeKey =
+      currentView === 'shop'
+        ? 'shop'
+        : currentView === 'jobs'
+          ? 'jobs'
+          : activeAnchor;
 
     return (
       <div className="flex h-full flex-col bg-white text-[#1F272B]">
@@ -202,8 +207,12 @@ export function LeftSidebar({
                   onOpenCompletedJobs();
                 }}
                 title="Completed Jobs"
-                className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-sm font-medium text-[#374247] transition-colors hover:bg-[#F5F8F9] hover:text-[#111517] ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-sm font-medium transition-colors ${
                   isMini ? 'justify-center' : ''
+                } ${
+                  activeKey === 'jobs'
+                    ? 'bg-[#EFF4F5] font-semibold text-[#007A7A]'
+                    : 'text-[#374247] hover:bg-[#F5F8F9] hover:text-[#111517]'
                 }`}
               >
                 <span className="flex items-center gap-3.5">
@@ -211,7 +220,7 @@ export function LeftSidebar({
                   {!isMini && <span>Completed Jobs</span>}
                 </span>
                 {!isMini && (
-                  <span className="font-mono text-[11px] text-[#48545A]">
+                  <span className="font-mono text-[11px] font-semibold text-[#007A7A]">
                     {COMPLETED_JOBS.length}
                   </span>
                 )}
