@@ -65,8 +65,7 @@ export const SHOP_INFO = {
     'Quezon City',
     'All Metro Manila',
   ],
-  /** Editable placeholder — replace with your exact street address */
-  streetAddress: 'Antipolo City, Rizal (Message or call for exact shop pin & directions)',
+  streetAddress: 'Unit D 225 Sumulong Highway, Mayamot, Antipolo City, Rizal',
   /** Editable placeholder — replace with your actual shop hours */
   operatingHours: 'Monday – Saturday · 8:00 AM – 6:00 PM (Home service by appointment)',
   heroHeadline: 'PRECISION CRDI & DIESEL FUEL INJECTION CALIBRATION',
