@@ -3,10 +3,15 @@ import { SERVICES, SHOP_INFO } from '../data/siteData';
 
 interface FooterProps {
   onRequestQuote: () => void;
-  onOpenPartsAndJobs: () => void;
+  onOpenPartsShop: () => void;
+  onOpenCompletedJobs: () => void;
 }
 
-export function Footer({ onRequestQuote, onOpenPartsAndJobs }: FooterProps) {
+export function Footer({
+  onRequestQuote,
+  onOpenPartsShop,
+  onOpenCompletedJobs,
+}: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
@@ -68,10 +73,19 @@ export function Footer({ onRequestQuote, onOpenPartsAndJobs }: FooterProps) {
               <li>
                 <button
                   type="button"
-                  onClick={onOpenPartsAndJobs}
+                  onClick={onOpenPartsShop}
                   className="cursor-pointer text-left transition-colors hover:text-[#00C8C8]"
                 >
-                  Parts For Sale &amp; Completed Jobs
+                  Diesel Parts Shop
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenCompletedJobs}
+                  className="cursor-pointer text-left transition-colors hover:text-[#00C8C8]"
+                >
+                  Completed Jobs Gallery
                 </button>
               </li>
               <li>

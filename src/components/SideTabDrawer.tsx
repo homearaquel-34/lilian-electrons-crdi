@@ -259,7 +259,7 @@ export function SideTabDrawer({
                     strokeWidth={2}
                   />
                   <input
-                    type="search"
+                    type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search vehicle brand, part name, or code (e.g., Hilux, SCV, Montero)..."

@@ -1,13 +1,18 @@
-import { ArrowRight, MapPin, PanelRightOpen, Wrench } from 'lucide-react';
-import { COMPLETED_JOBS, PARTS_FOR_SALE } from '../data/siteData';
+import { ArrowRight, MapPin, ShoppingBag, Wrench } from 'lucide-react';
+import { COMPLETED_JOBS } from '../data/siteData';
 import { resolveAssetUrl } from '../utils/asset';
-import type { PartsJobsSubTab } from './SideTabDrawer';
 
 interface ShowcaseSectionProps {
-  onOpenDrawer: (subTab: PartsJobsSubTab) => void;
+  partsCount: number;
+  onOpenCompletedJobs: () => void;
+  onOpenPartsShop: () => void;
 }
 
-export function ShowcaseSection({ onOpenDrawer }: ShowcaseSectionProps) {
+export function ShowcaseSection({
+  partsCount,
+  onOpenCompletedJobs,
+  onOpenPartsShop,
+}: ShowcaseSectionProps) {
   const featuredJobs = COMPLETED_JOBS.slice(0, 3);
 
   return (
@@ -31,7 +36,7 @@ export function ShowcaseSection({ onOpenDrawer }: ShowcaseSectionProps) {
           <div className="flex shrink-0 flex-wrap items-center gap-3 lg:flex-nowrap">
             <button
               type="button"
-              onClick={() => onOpenDrawer('jobs')}
+              onClick={onOpenCompletedJobs}
               className="inline-flex cursor-pointer items-center gap-2.5 bg-[#00C8C8] px-6 py-3.5 text-xs font-bold tracking-[0.08em] text-[#0B1214] uppercase transition-colors hover:bg-[#00AEAE]"
             >
               <Wrench className="h-4 w-4" strokeWidth={2.25} />
@@ -40,11 +45,11 @@ export function ShowcaseSection({ onOpenDrawer }: ShowcaseSectionProps) {
 
             <button
               type="button"
-              onClick={() => onOpenDrawer('parts')}
+              onClick={onOpenPartsShop}
               className="inline-flex cursor-pointer items-center gap-2 border border-[#111517] bg-white px-5 py-3.5 text-xs font-bold tracking-[0.07em] text-[#111517] uppercase transition-colors hover:border-[#007A7A] hover:text-[#007A7A]"
             >
-              <PanelRightOpen className="h-4 w-4" strokeWidth={2} />
-              <span>Parts For Sale ({PARTS_FOR_SALE.length})</span>
+              <ShoppingBag className="h-4 w-4" strokeWidth={2} />
+              <span>Visit Parts Shop ({partsCount})</span>
             </button>
           </div>
         </div>
@@ -57,7 +62,7 @@ export function ShowcaseSection({ onOpenDrawer }: ShowcaseSectionProps) {
               <button
                 key={job.id}
                 type="button"
-                onClick={() => onOpenDrawer('jobs')}
+                onClick={onOpenCompletedJobs}
                 className="group flex cursor-pointer flex-col justify-between overflow-hidden border border-[#2A3033] bg-[#161616] text-left text-white transition-colors hover:border-[#00C8C8]"
               >
                 {job.image && (

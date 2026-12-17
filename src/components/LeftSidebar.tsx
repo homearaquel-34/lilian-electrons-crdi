@@ -9,50 +9,57 @@ import {
   LayoutGrid,
   MessageCircle,
   Phone,
+  ShoppingBag,
   Wrench,
   X,
 } from 'lucide-react';
-import { COMPLETED_JOBS, PARTS_FOR_SALE, SERVICES, SHOP_INFO } from '../data/siteData';
-import type { PartsJobsSubTab } from './SideTabDrawer';
+import { COMPLETED_JOBS, SERVICES, SHOP_INFO } from '../data/siteData';
+
+export type AppView = 'home' | 'shop';
 
 interface LeftSidebarProps {
+  currentView: AppView;
+  partsCount: number;
   collapsed: boolean;
   mobileOpen: boolean;
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
-  onOpenCatalog: (subTab: PartsJobsSubTab) => void;
+  onNavigateHome: (anchorId?: string) => void;
+  onOpenPartsShop: () => void;
+  onOpenCompletedJobs: () => void;
   onSelectService: (serviceId: string) => void;
   onRequestQuote: () => void;
 }
 
 export function LeftSidebar({
+  currentView,
+  partsCount,
   collapsed,
   mobileOpen,
   onToggleCollapse,
   onCloseMobile,
-  onOpenCatalog,
+  onNavigateHome,
+  onOpenPartsShop,
+  onOpenCompletedJobs,
   onSelectService,
   onRequestQuote,
 }: LeftSidebarProps) {
-  const [partsJobsOpen, setPartsJobsOpen] = useState(true);
   const [servicesOpen, setServicesOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<string>('parts-jobs');
+  const [activeAnchor, setActiveAnchor] = useState<string>('home');
 
-  function handleNavigateAnchor(id: string, navKey: string) {
-    setActiveNav(navKey);
+  function handleHomeAnchor(id: string, key: string) {
+    setActiveAnchor(key);
     onCloseMobile();
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    onNavigateHome(id);
   }
 
   const sidebarContent = (isMobileDrawer: boolean) => {
     const isMini = !isMobileDrawer && collapsed;
+    const activeKey = currentView === 'shop' ? 'shop' : activeAnchor;
 
     return (
       <div className="flex h-full flex-col bg-white text-[#1F272B]">
-        {/* Top Brand Mark (echoing the geometric hex emblem in the reference) */}
+        {/* Top Brand Mark */}
         <div
           className={`flex items-center border-b border-[#E7EFF1] px-4 py-4 ${
             isMini ? 'justify-center' : 'justify-between'
@@ -62,12 +69,11 @@ export function LeftSidebar({
             href="#top"
             onClick={(e) => {
               e.preventDefault();
-              handleNavigateAnchor('top', 'home');
+              handleHomeAnchor('top', 'home');
             }}
             className="group flex items-center gap-3 overflow-hidden"
             title={SHOP_INFO.businessName}
           >
-            {/* Geometric Hex Emblem */}
             <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#111517] text-[#00C8C8]">
               <svg
                 viewBox="0 0 24 24"
@@ -139,16 +145,16 @@ export function LeftSidebar({
           className="flex-1 overflow-y-auto px-3 py-5"
         >
           <ul className="space-y-1.5">
-            {/* Home / Overview */}
+            {/* Overview */}
             <li>
               <button
                 type="button"
-                onClick={() => handleNavigateAnchor('top', 'home')}
+                onClick={() => handleHomeAnchor('top', 'home')}
                 title="Overview"
                 className={`flex w-full cursor-pointer items-center gap-3.5 px-3 py-2.5 text-sm font-medium transition-colors ${
                   isMini ? 'justify-center' : ''
                 } ${
-                  activeNav === 'home'
+                  activeKey === 'home'
                     ? 'bg-[#EFF4F5] font-semibold text-[#007A7A]'
                     : 'text-[#374247] hover:bg-[#F5F8F9] hover:text-[#111517]'
                 }`}
@@ -158,86 +164,58 @@ export function LeftSidebar({
               </button>
             </li>
 
-            {/* Parts & Jobs (Expandable — First Featured Group) */}
+            {/* Dedicated Parts Shop View */}
             <li>
               <button
                 type="button"
                 onClick={() => {
-                  setActiveNav('parts-jobs');
-                  if (isMini) {
-                    onOpenCatalog('jobs');
-                  } else {
-                    setPartsJobsOpen((prev) => !prev);
-                  }
+                  onCloseMobile();
+                  onOpenPartsShop();
                 }}
-                aria-expanded={!isMini && partsJobsOpen}
-                title="Parts & Jobs"
+                title="Parts Shop"
                 className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-sm font-medium transition-colors ${
                   isMini ? 'justify-center' : ''
                 } ${
-                  activeNav === 'parts-jobs'
+                  activeKey === 'shop'
                     ? 'bg-[#EFF4F5] font-semibold text-[#007A7A]'
                     : 'text-[#374247] hover:bg-[#F5F8F9] hover:text-[#111517]'
                 }`}
               >
                 <span className="flex items-center gap-3.5">
-                  <Layers className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} />
-                  {!isMini && <span>Parts &amp; Jobs</span>}
+                  <ShoppingBag className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} />
+                  {!isMini && <span>Parts Shop</span>}
                 </span>
                 {!isMini && (
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                      partsJobsOpen ? 'rotate-180' : ''
-                    }`}
-                  />
+                  <span className="font-mono text-[11px] font-semibold text-[#007A7A]">
+                    {partsCount}
+                  </span>
                 )}
               </button>
+            </li>
 
-              {!isMini && partsJobsOpen && (
-                <ul className="mt-1 ml-7 space-y-1 border-l border-[#DCE7EA] pl-3">
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveNav('parts-jobs');
-                        onCloseMobile();
-                        onOpenCatalog('jobs');
-                      }}
-                      className="flex w-full cursor-pointer items-center justify-between py-2 text-left text-[13px] font-medium text-[#48545A] transition-colors hover:text-[#007A7A]"
-                    >
-                      <span>Completed Jobs</span>
-                      <span className="font-mono text-[11px] text-[#007A7A]">
-                        {COMPLETED_JOBS.length}
-                      </span>
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveNav('parts-jobs');
-                        onCloseMobile();
-                        onOpenCatalog('parts');
-                      }}
-                      className="flex w-full cursor-pointer items-center justify-between py-2 text-left text-[13px] font-medium text-[#48545A] transition-colors hover:text-[#007A7A]"
-                    >
-                      <span>Parts For Sale</span>
-                      <span className="font-mono text-[11px] text-[#48545A]">
-                        {PARTS_FOR_SALE.length}
-                      </span>
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigateAnchor('showcase', 'parts-jobs')}
-                      className="block w-full cursor-pointer py-2 text-left text-[13px] font-medium text-[#48545A] transition-colors hover:text-[#007A7A]"
-                    >
-                      Featured Work
-                    </button>
-                  </li>
-                </ul>
-              )}
+            {/* Completed Jobs Gallery */}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  onCloseMobile();
+                  onOpenCompletedJobs();
+                }}
+                title="Completed Jobs"
+                className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-sm font-medium text-[#374247] transition-colors hover:bg-[#F5F8F9] hover:text-[#111517] ${
+                  isMini ? 'justify-center' : ''
+                }`}
+              >
+                <span className="flex items-center gap-3.5">
+                  <Layers className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} />
+                  {!isMini && <span>Completed Jobs</span>}
+                </span>
+                {!isMini && (
+                  <span className="font-mono text-[11px] text-[#48545A]">
+                    {COMPLETED_JOBS.length}
+                  </span>
+                )}
+              </button>
             </li>
 
             {/* Services (Expandable) */}
@@ -245,9 +223,9 @@ export function LeftSidebar({
               <button
                 type="button"
                 onClick={() => {
-                  setActiveNav('services');
+                  setActiveAnchor('services');
                   if (isMini) {
-                    handleNavigateAnchor('services', 'services');
+                    onNavigateHome('services');
                   } else {
                     setServicesOpen((prev) => !prev);
                   }
@@ -257,7 +235,7 @@ export function LeftSidebar({
                 className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-sm font-medium transition-colors ${
                   isMini ? 'justify-center' : ''
                 } ${
-                  activeNav === 'services'
+                  activeKey === 'services'
                     ? 'bg-[#EFF4F5] font-semibold text-[#007A7A]'
                     : 'text-[#374247] hover:bg-[#F5F8F9] hover:text-[#111517]'
                 }`}
@@ -282,7 +260,7 @@ export function LeftSidebar({
                       <button
                         type="button"
                         onClick={() => {
-                          setActiveNav('services');
+                          setActiveAnchor('services');
                           onCloseMobile();
                           onSelectService(svc.id);
                         }}
@@ -300,12 +278,12 @@ export function LeftSidebar({
             <li>
               <button
                 type="button"
-                onClick={() => handleNavigateAnchor('about', 'about')}
+                onClick={() => handleHomeAnchor('about', 'about')}
                 title="About Shop"
                 className={`flex w-full cursor-pointer items-center gap-3.5 px-3 py-2.5 text-sm font-medium transition-colors ${
                   isMini ? 'justify-center' : ''
                 } ${
-                  activeNav === 'about'
+                  activeKey === 'about'
                     ? 'bg-[#EFF4F5] font-semibold text-[#007A7A]'
                     : 'text-[#374247] hover:bg-[#F5F8F9] hover:text-[#111517]'
                 }`}
@@ -320,7 +298,7 @@ export function LeftSidebar({
               <button
                 type="button"
                 onClick={() => {
-                  setActiveNav('booking');
+                  setActiveAnchor('booking');
                   onCloseMobile();
                   onRequestQuote();
                 }}
@@ -328,7 +306,7 @@ export function LeftSidebar({
                 className={`flex w-full cursor-pointer items-center gap-3.5 px-3 py-2.5 text-sm font-medium transition-colors ${
                   isMini ? 'justify-center' : ''
                 } ${
-                  activeNav === 'booking'
+                  activeKey === 'booking'
                     ? 'bg-[#EFF4F5] font-semibold text-[#007A7A]'
                     : 'text-[#374247] hover:bg-[#F5F8F9] hover:text-[#111517]'
                 }`}
@@ -390,7 +368,6 @@ export function LeftSidebar({
 
   return (
     <>
-      {/* Fixed Left Sidebar (Desktop lg+) */}
       <aside
         aria-label="Main sidebar"
         className={`fixed top-0 bottom-0 left-0 z-40 hidden border-r border-[#D6E2E5] bg-white transition-[width] duration-200 lg:block ${
@@ -400,7 +377,6 @@ export function LeftSidebar({
         {sidebarContent(false)}
       </aside>
 
-      {/* Slide-Over Left Sidebar Drawer (Mobile & Tablet < lg) */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 flex lg:hidden"

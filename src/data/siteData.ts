@@ -16,12 +16,28 @@ export interface PartItem {
   category: 'CRDI Injectors' | 'Injection Pumps' | 'Sensors & Valves' | 'Rebuild Kits';
   compatibility: string;
   condition: 'Brand New' | 'Surplus / Tested' | 'Calibrated Ready';
-  availability: 'In Stock' | 'Limited' | 'Message for Stock';
+  availability: 'In Stock' | 'Limited' | 'Message for Stock' | 'Sold Out';
   priceLabel: string;
+  notes?: string;
   image: string | null;
   photoSlotLabel: string;
   recommendedFile: string;
 }
+
+/**
+ * ============================================================================
+ * GOOGLE SHEETS + APPS SCRIPT LIVE SYNC ($0 FOREVER, NO CREDIT CARD)
+ * ============================================================================
+ * Leave `appsScriptUrl` blank to test Owner Mode locally in your browser.
+ * Follow `GOOGLE_SHEETS_SETUP.md` (2-minute setup) and paste your free
+ * Google Apps Script Web App URL below so Owner Mode updates sync live
+ * to all visitors on GitHub Pages.
+ */
+export const SHOP_SYNC_CONFIG = {
+  appsScriptUrl: '',
+  /** Default PIN to unlock Owner Mode inside the Parts Shop (change anytime) */
+  ownerPin: '1271',
+};
 
 export interface CompletedJobItem {
   id: string;
