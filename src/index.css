@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Michroma", sans-serif;
+  --font-sans: "Barlow", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ice: #EFF4F5;
+  --color-ice-deep: #E2ECEE;
+  --color-charcoal: #161616;
+  --color-charcoal-elevated: #1F2224;
+  --color-obsidian: #0E0E0E;
+  --color-cyan-signal: #00C8C8;
+  --color-cyan-hover: #00AEAE;
+  --color-cyan-accessible: #007A7A;
+  --color-ink: #111517;
+  --color-ink-muted: #48545A;
+  --color-ink-light: #F4F7F8;
+  --color-ink-light-muted: #A6B4B8;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    caret-color: #00C8C8;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #EFF4F5;
+    color: #111517;
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background-color: #00C8C8;
+    color: #0B1214;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid #00C8C8;
+      outline-offset: 2px;
+    }
+  }
+
+  a {
+    text-underline-offset: 4px;
+  }
+
+  /* Custom precision scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #141718;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #333C40;
+    border: 2px solid #141718;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #00C8C8;
+  }
+}
+
+.font-display-auto {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.tabular-spec {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Dribbble-inspired outlined dark button with extended cyan underline */
+.btn-cyan-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1.35rem;
+  border: 1px solid #353D40;
+  color: #F4F7F8;
+  background-color: transparent;
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-cyan-underline::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  bottom: -1px;
+  width: 58%;
+  height: 2px;
+  background-color: #00C8C8;
+  transition: width 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-cyan-underline:hover {
+  border-color: #00C8C8;
+  background-color: rgba(0, 200, 200, 0.08);
+  color: #FFFFFF;
+}
+
+.btn-cyan-underline:hover::after {
+  width: calc(100% + 2px);
+}
+
+/* Subtle technical grid for photo placeholder frames */
+.photo-slot-grid-light {
+  background-color: #E4ECEE;
+  background-image:
+    linear-gradient(to right, rgba(17, 21, 23, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 21, 23, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.photo-slot-grid-dark {
+  background-color: #1D2123;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
