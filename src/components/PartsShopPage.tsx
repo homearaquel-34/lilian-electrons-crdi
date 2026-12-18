@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -74,6 +74,7 @@ interface PartsShopPageProps {
   parts: PartItem[];
   syncMode: SyncMode;
   syncLoading: boolean;
+  showOwnerEntry: boolean;
   onPartsChange: (updated: PartItem[]) => void;
   onBackHome: () => void;
   onSellPartInquiry: () => void;
@@ -100,6 +101,7 @@ export function PartsShopPage({
   parts,
   syncMode,
   syncLoading,
+  showOwnerEntry,
   onPartsChange,
   onBackHome,
   onSellPartInquiry,
@@ -124,6 +126,14 @@ export function PartsShopPage({
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState<string | null>(null);
   const [verifyingPin, setVerifyingPin] = useState(false);
+
+  // Auto-open PIN modal when visiting private #/shop?owner=1 bookmark
+  useEffect(() => {
+    if (showOwnerEntry && !ownerUnlocked) {
+      setPinError(null);
+      setPinModalOpen(true);
+    }
+  }, [showOwnerEntry, ownerUnlocked]);
 
   // Owner Add/Edit Part drawer state
   const [editorOpen, setEditorOpen] = useState(false);
@@ -394,19 +404,21 @@ export function PartsShopPage({
                 <span>Inquiry Basket ({totalBasketQty})</span>
               </button>
 
-              {/* Subtle Owner Manage Button */}
+              {/* Hidden from regular customers — only visible via #/shop?owner=1 or when unlocked */}
               {!ownerUnlocked ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPinError(null);
-                    setPinModalOpen(true);
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-2 border border-[#C6D5D9] bg-[#F8FAFB] px-4 py-3 text-xs font-bold tracking-[0.07em] text-[#48545A] uppercase transition-colors hover:border-[#111517] hover:text-[#111517]"
-                >
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>Owner Manage</span>
-                </button>
+                showOwnerEntry && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPinError(null);
+                      setPinModalOpen(true);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-2 border border-[#C6D5D9] bg-[#F8FAFB] px-4 py-3 text-xs font-bold tracking-[0.07em] text-[#48545A] uppercase transition-colors hover:border-[#111517] hover:text-[#111517]"
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                    <span>Owner Manage</span>
+                  </button>
+                )
               ) : (
                 <button
                   type="button"

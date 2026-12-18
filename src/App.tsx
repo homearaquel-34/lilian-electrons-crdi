@@ -21,13 +21,18 @@ import {
 } from './utils/partsStore';
 
 function getViewFromHash(): AppView {
-  if (window.location.hash === '#/shop') return 'shop';
-  if (window.location.hash === '#/jobs') return 'jobs';
+  if (window.location.hash.startsWith('#/shop')) return 'shop';
+  if (window.location.hash.startsWith('#/jobs')) return 'jobs';
   return 'home';
+}
+
+function hasOwnerParam(): boolean {
+  return window.location.hash.includes('owner=1');
 }
 
 export function App() {
   const [currentView, setCurrentView] = useState<AppView>(getViewFromHash);
+  const [ownerEntryRequested, setOwnerEntryRequested] = useState<boolean>(hasOwnerParam);
   const [parts, setParts] = useState<PartItem[]>(() => readLocalParts());
   const [syncMode, setSyncMode] = useState<SyncMode>('local');
   const [syncLoading, setSyncLoading] = useState(false);
@@ -37,11 +42,12 @@ export function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
-  // Sync URL hash <-> currentView so #/shop and #/jobs are bookmarkable & shareable
+  // Sync URL hash <-> currentView so #/shop, #/shop?owner=1, and #/jobs are bookmarkable
   useEffect(() => {
     function handleHashChange() {
       const next = getViewFromHash();
       setCurrentView(next);
+      setOwnerEntryRequested(hasOwnerParam());
       if (next !== 'home') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -71,9 +77,13 @@ export function App() {
   }
 
   function navigateToHome(anchorId?: string) {
-    if (window.location.hash === '#/shop' || window.location.hash === '#/jobs') {
+    if (
+      window.location.hash.startsWith('#/shop') ||
+      window.location.hash.startsWith('#/jobs')
+    ) {
       window.history.pushState(null, '', window.location.pathname);
     }
+    setOwnerEntryRequested(false);
     setCurrentView('home');
     window.setTimeout(() => {
       if (anchorId && anchorId !== 'top') {
@@ -88,6 +98,7 @@ export function App() {
   }
 
   function openPartsShop() {
+    setOwnerEntryRequested(false);
     setCurrentView('shop');
     if (window.location.hash !== '#/shop') {
       window.history.pushState(null, '', '#/shop');
@@ -162,6 +173,7 @@ export function App() {
               parts={parts}
               syncMode={syncMode}
               syncLoading={syncLoading}
+              showOwnerEntry={ownerEntryRequested}
               onPartsChange={handlePartsChange}
               onBackHome={() => navigateToHome('top')}
               onSellPartInquiry={handleSellPartInquiry}
