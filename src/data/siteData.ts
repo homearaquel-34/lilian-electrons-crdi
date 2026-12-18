@@ -205,7 +205,7 @@ export const SERVICES: ServiceItem[] = [
       'Fast availability checks via Facebook Messenger',
       'Fair buy-and-sell offers for usable diesel parts',
     ],
-    image: null,
+    image: '/images/service-parts.jpg',
     photoSlotLabel: 'SERVICE PHOTO — DIESEL PARTS',
     photoSlotHint: '4:3 photo of injectors, nozzles, or pump parts in stock',
     recommendedFile: 'public/images/service-parts.jpg',
