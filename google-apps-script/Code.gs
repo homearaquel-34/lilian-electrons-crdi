@@ -9,7 +9,7 @@
 
 const SHEET_NAME = 'Parts';
 const DRIVE_FOLDER_NAME = 'Lilian-CRDI-Parts-Photos';
-const OWNER_PIN = '041424'; // Your secret Owner PIN
+const OWNER_PIN = 'CHANGE_TO_YOUR_SECRET_PIN'; // Set your real PIN inside Apps Script only (never commit it to GitHub)
 
 const HEADERS = [
   'id',

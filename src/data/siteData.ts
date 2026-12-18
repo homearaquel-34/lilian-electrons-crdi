@@ -34,9 +34,10 @@ export interface PartItem {
  * to all visitors on GitHub Pages.
  */
 export const SHOP_SYNC_CONFIG = {
-  appsScriptUrl: '',
-  /** Local-preview fallback PIN (ignored once appsScriptUrl is connected, when Apps Script verifies PIN server-side) */
-  ownerPin: '041424',
+  appsScriptUrl:
+    'https://script.google.com/macros/s/AKfycbwbq2W0kdO93-Z_ZzICiIEZMyedM4Vz-bADlMONJcDOfpG1M_p91dk5d36i3rMhM_jtsA/exec',
+  /** Kept empty in public code — PIN is verified server-side by your private Google Apps Script */
+  ownerPin: '',
 };
 
 export interface CompletedJobItem {
