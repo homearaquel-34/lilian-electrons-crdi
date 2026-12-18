@@ -74,6 +74,34 @@ export async function loadPartsInventory(): Promise<{
   }
 }
 
+export async function verifyOwnerPin(
+  pin: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!isCloudSyncConfigured()) {
+    return pin === SHOP_SYNC_CONFIG.ownerPin
+      ? { ok: true }
+      : { ok: false, error: 'Incorrect PIN. Please try again.' };
+  }
+
+  try {
+    const res = await fetch(SHOP_SYNC_CONFIG.appsScriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'verify', pin }),
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      return { ok: false, error: data.error || 'Incorrect PIN. Please try again.' };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Unable to verify PIN with Google Sheets.',
+    };
+  }
+}
+
 export async function upsertPartCloud(
   part: PartItem,
   pin: string,

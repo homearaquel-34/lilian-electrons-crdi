@@ -24,7 +24,6 @@ import {
 } from 'lucide-react';
 import {
   SHOP_INFO,
-  SHOP_SYNC_CONFIG,
   type PartItem,
 } from '../data/siteData';
 import {
@@ -32,6 +31,7 @@ import {
   deletePartCloud,
   isCloudSyncConfigured,
   upsertPartCloud,
+  verifyOwnerPin,
   type SyncMode,
 } from '../utils/partsStore';
 import { PhotoFrame } from './PhotoFrame';
@@ -123,6 +123,7 @@ export function PartsShopPage({
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState<string | null>(null);
+  const [verifyingPin, setVerifyingPin] = useState(false);
 
   // Owner Add/Edit Part drawer state
   const [editorOpen, setEditorOpen] = useState(false);
@@ -219,14 +220,26 @@ export function PartsShopPage({
     }
   }
 
-  // Owner PIN unlock
-  function handleUnlockSubmit(e: FormEvent) {
+  // Owner PIN unlock (verifies server-side via Apps Script when cloud sync is enabled)
+  async function handleUnlockSubmit(e: FormEvent) {
     e.preventDefault();
-    if (pinInput.trim() !== SHOP_SYNC_CONFIG.ownerPin) {
-      setPinError('Incorrect PIN. Please try again.');
+    const candidate = pinInput.trim();
+    if (!candidate) {
+      setPinError('Please enter your Owner PIN.');
       return;
     }
-    setActivePin(pinInput.trim());
+
+    setVerifyingPin(true);
+    setPinError(null);
+    const res = await verifyOwnerPin(candidate);
+    setVerifyingPin(false);
+
+    if (!res.ok) {
+      setPinError(res.error || 'Incorrect PIN. Please try again.');
+      return;
+    }
+
+    setActivePin(candidate);
     setOwnerUnlocked(true);
     setPinModalOpen(false);
     setPinInput('');
@@ -1027,7 +1040,7 @@ export function PartsShopPage({
                   setPinInput(e.target.value);
                   if (pinError) setPinError(null);
                 }}
-                placeholder="Enter 4-digit PIN"
+                placeholder="Enter your Owner PIN"
                 className="tabular-spec mt-1.5 w-full border border-[#C6D5D9] bg-[#F8FAFB] px-3.5 py-2.5 text-sm text-[#111517] focus:border-[#00C8C8] focus:bg-white"
               />
             </div>
@@ -1044,9 +1057,10 @@ export function PartsShopPage({
 
             <button
               type="submit"
-              className="mt-5 w-full cursor-pointer bg-[#00C8C8] px-4 py-3 text-xs font-bold tracking-[0.08em] text-[#0B1214] uppercase hover:bg-[#00AEAE]"
+              disabled={verifyingPin}
+              className="mt-5 w-full cursor-pointer bg-[#00C8C8] px-4 py-3 text-xs font-bold tracking-[0.08em] text-[#0B1214] uppercase hover:bg-[#00AEAE] disabled:opacity-60"
             >
-              Unlock Inventory Controls
+              {verifyingPin ? 'Verifying...' : 'Unlock Inventory Controls'}
             </button>
           </form>
         </div>

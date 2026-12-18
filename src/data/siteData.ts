@@ -35,8 +35,8 @@ export interface PartItem {
  */
 export const SHOP_SYNC_CONFIG = {
   appsScriptUrl: '',
-  /** Default PIN to unlock Owner Mode inside the Parts Shop (change anytime) */
-  ownerPin: '1271',
+  /** Local-preview fallback PIN (ignored once appsScriptUrl is connected, when Apps Script verifies PIN server-side) */
+  ownerPin: '041424',
 };
 
 export interface CompletedJobItem {

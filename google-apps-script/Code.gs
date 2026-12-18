@@ -9,7 +9,7 @@
 
 const SHEET_NAME = 'Parts';
 const DRIVE_FOLDER_NAME = 'Lilian-CRDI-Parts-Photos';
-const OWNER_PIN = '1271'; // Change to your preferred secret PIN (must match siteData.ts)
+const OWNER_PIN = '041424'; // Your secret Owner PIN
 
 const HEADERS = [
   'id',
@@ -90,6 +90,10 @@ function doPost(e) {
     const payload = JSON.parse(e.postData.contents || '{}');
     if (String(payload.pin || '') !== OWNER_PIN) {
       return jsonResponse_({ ok: false, error: 'Invalid Owner PIN.' });
+    }
+
+    if (payload.action === 'verify') {
+      return jsonResponse_({ ok: true });
     }
 
     const sheet = getOrCreateSheet_();
