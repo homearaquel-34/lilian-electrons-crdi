@@ -287,7 +287,7 @@ export function CompletedJobsPage({
           role="dialog"
           aria-modal="true"
           aria-label={`Full-screen photo of ${lightbox.job.vehicle}`}
-          className="fixed inset-0 z-50 flex flex-col bg-[#0B0E10]/95 text-white backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex flex-col bg-[#0B0E10] text-white"
         >
           {/* Top Bar */}
           <div className="flex items-center justify-between gap-4 border-b border-[#242B2E] px-5 py-3.5">
