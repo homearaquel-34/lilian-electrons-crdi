@@ -1,5 +1,15 @@
-import { useState } from 'react';
-import { ArrowLeft, ArrowRight, MapPin, Search, Wrench, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  MapPin,
+  Search,
+  Wrench,
+  X,
+} from 'lucide-react';
 import { COMPLETED_JOBS, type CompletedJobItem } from '../data/siteData';
 import { PhotoFrame } from './PhotoFrame';
 import { resolveAssetUrl } from '../utils/asset';
@@ -9,7 +19,19 @@ interface CompletedJobsPageProps {
   onRequestQuote: () => void;
 }
 
-function CompletedJobGalleryCard({ job }: { job: CompletedJobItem }) {
+interface LightboxState {
+  job: CompletedJobItem;
+  gallery: string[];
+  index: number;
+}
+
+function CompletedJobGalleryCard({
+  job,
+  onOpenLightbox,
+}: {
+  job: CompletedJobItem;
+  onOpenLightbox: (job: CompletedJobItem, gallery: string[], index: number) => void;
+}) {
   const gallery =
     job.images && job.images.length > 0
       ? job.images
@@ -21,15 +43,32 @@ function CompletedJobGalleryCard({ job }: { job: CompletedJobItem }) {
 
   return (
     <article className="flex flex-col border border-[#2A3033] bg-[#161616] text-white">
-      <PhotoFrame
-        image={activePhoto}
-        alt={`${job.vehicle} — ${job.system}`}
-        label={job.photoSlotLabel}
-        recommendedFile={job.recommendedFile}
-        aspectClass="aspect-[4/3] w-full"
-        theme="dark"
-        className="border-0 border-b border-[#2A3033]"
-      />
+      <div className="group relative">
+        <button
+          type="button"
+          onClick={() =>
+            gallery.length > 0 && onOpenLightbox(job, gallery, selectedIndex)
+          }
+          aria-label={`Inspect ${job.vehicle} photo full screen`}
+          className="block w-full cursor-zoom-in text-left"
+        >
+          <PhotoFrame
+            image={activePhoto}
+            alt={`${job.vehicle} — ${job.system}`}
+            label={job.photoSlotLabel}
+            recommendedFile={job.recommendedFile}
+            aspectClass="aspect-[4/3] w-full"
+            theme="dark"
+            className="border-0 border-b border-[#2A3033]"
+          />
+          {gallery.length > 0 && (
+            <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 border border-[#2A3033] bg-[#0E0E0E]/85 px-2.5 py-1 text-[11px] font-bold tracking-[0.06em] text-[#00C8C8] uppercase opacity-90 transition-opacity group-hover:opacity-100">
+              <Expand className="h-3.5 w-3.5" />
+              <span>Zoom</span>
+            </span>
+          )}
+        </button>
+      </div>
 
       {gallery.length > 1 && (
         <div className="flex items-center gap-2 border-b border-[#2A3033] bg-[#111415] px-4 py-2.5">
@@ -93,6 +132,7 @@ export function CompletedJobsPage({
   onRequestQuote,
 }: CompletedJobsPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const normalized = searchQuery.trim().toLowerCase();
 
   const filteredJobs = COMPLETED_JOBS.filter((job) => {
@@ -104,6 +144,41 @@ export function CompletedJobsPage({
       job.location.toLowerCase().includes(normalized)
     );
   });
+
+  // Keyboard navigation for full-screen Lightbox
+  useEffect(() => {
+    if (!lightbox) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setLightbox(null);
+      } else if (e.key === 'ArrowRight') {
+        setLightbox((curr) =>
+          curr
+            ? { ...curr, index: (curr.index + 1) % curr.gallery.length }
+            : null
+        );
+      } else if (e.key === 'ArrowLeft') {
+        setLightbox((curr) =>
+          curr
+            ? {
+                ...curr,
+                index:
+                  (curr.index - 1 + curr.gallery.length) % curr.gallery.length,
+              }
+            : null
+        );
+      }
+    }
+
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [lightbox]);
 
   return (
     <div className="min-h-[calc(100vh-64px)] bg-[#EFF4F5] pb-20">
@@ -126,7 +201,7 @@ export function CompletedJobsPage({
                 COMPLETED CALIBRATION JOBS
               </h1>
               <p className="mt-3 max-w-[62ch] text-base text-[#48545A]">
-                Real diesel injection pumps and CRDI injectors serviced, rebuilt, and flow-tested on our calibration bench. Click any thumbnail to inspect each stage of the job.
+                Real diesel injection pumps and CRDI injectors serviced, rebuilt, and flow-tested on our calibration bench. Click any photo to zoom in full screen.
               </p>
             </div>
 
@@ -194,11 +269,137 @@ export function CompletedJobsPage({
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {filteredJobs.map((job) => (
-              <CompletedJobGalleryCard key={job.id} job={job} />
+              <CompletedJobGalleryCard
+                key={job.id}
+                job={job}
+                onOpenLightbox={(selectedJob, gallery, idx) =>
+                  setLightbox({ job: selectedJob, gallery, index: idx })
+                }
+              />
             ))}
           </div>
         )}
       </section>
+
+      {/* Full-Screen Photo Lightbox */}
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Full-screen photo of ${lightbox.job.vehicle}`}
+          className="fixed inset-0 z-50 flex flex-col bg-[#0B0E10]/95 text-white backdrop-blur-xs"
+        >
+          {/* Top Bar */}
+          <div className="flex items-center justify-between gap-4 border-b border-[#242B2E] px-5 py-3.5">
+            <div className="min-w-0">
+              <p className="font-display-auto truncate text-xs text-white sm:text-sm">
+                {lightbox.job.vehicle}
+              </p>
+              <p className="mt-0.5 truncate text-xs text-[#A6B4B8]">
+                {lightbox.job.workDone}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3">
+              <span className="font-mono text-xs text-[#00C8C8]">
+                {lightbox.index + 1} / {lightbox.gallery.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                aria-label="Close full-screen viewer"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-[#333C40] bg-[#161A1C] text-white hover:border-[#00C8C8] hover:text-[#00C8C8]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Center Image + Prev/Next */}
+          <div
+            onClick={() => setLightbox(null)}
+            className="relative flex flex-1 items-center justify-center p-4 sm:p-8"
+          >
+            {lightbox.gallery.length > 1 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightbox((curr) =>
+                    curr
+                      ? {
+                          ...curr,
+                          index:
+                            (curr.index - 1 + curr.gallery.length) %
+                            curr.gallery.length,
+                        }
+                      : null
+                  );
+                }}
+                aria-label="Previous photo"
+                className="absolute left-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[#333C40] bg-[#111517]/90 text-white hover:border-[#00C8C8] hover:text-[#00C8C8] sm:left-6"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+            )}
+
+            <img
+              src={resolveAssetUrl(lightbox.gallery[lightbox.index]) ?? undefined}
+              alt={`${lightbox.job.vehicle} — photo ${lightbox.index + 1}`}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[75vh] max-w-full border border-[#2A3033] object-contain shadow-[0_24px_64px_rgba(0,0,0,0.6)]"
+            />
+
+            {lightbox.gallery.length > 1 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightbox((curr) =>
+                    curr
+                      ? {
+                          ...curr,
+                          index: (curr.index + 1) % curr.gallery.length,
+                        }
+                      : null
+                  );
+                }}
+                aria-label="Next photo"
+                className="absolute right-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[#333C40] bg-[#111517]/90 text-white hover:border-[#00C8C8] hover:text-[#00C8C8] sm:right-6"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+
+          {/* Bottom Thumbnail Strip */}
+          {lightbox.gallery.length > 1 && (
+            <div className="flex items-center justify-center gap-2 border-t border-[#242B2E] px-4 py-3">
+              {lightbox.gallery.map((src, idx) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() =>
+                    setLightbox((curr) => (curr ? { ...curr, index: idx } : null))
+                  }
+                  aria-label={`Jump to photo ${idx + 1}`}
+                  className={`h-12 w-16 cursor-pointer overflow-hidden border transition-opacity ${
+                    idx === lightbox.index
+                      ? 'border-[#00C8C8] opacity-100'
+                      : 'border-[#333C40] opacity-55 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src={resolveAssetUrl(src) ?? undefined}
+                    alt={`Thumbnail ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

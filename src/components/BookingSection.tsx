@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
+  MapPin,
   MessageCircle,
   MessageSquare,
   Phone,
@@ -155,6 +156,50 @@ export function BookingSection({
                 <p className="mt-1.5 text-sm font-semibold text-[#111517]">
                   {FUEL_SYSTEMS_SUPPORTED.join(' · ')}
                 </p>
+              </div>
+            </div>
+
+            {/* Free Embedded Shop Location Map & Coverage Card ($0 OpenStreetMap) */}
+            <div className="mt-6 border border-[#D6E2E5] bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4ECEE] px-5 py-3.5">
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-[#007A7A]" strokeWidth={2.2} />
+                  <h3 className="font-display-auto text-xs text-[#111517]">
+                    ANTIPOLO SHOP &amp; METRO MANILA COVERAGE
+                  </h3>
+                </div>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Antipolo+City+Rizal"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#007A7A] hover:text-[#111517]"
+                >
+                  <span>Open in Maps</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+
+              <div className="h-48 w-full bg-[#E4ECEE]">
+                <iframe
+                  title="Antipolo City & Metro Manila Service Area Map"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=121.02%2C14.52%2C121.26%2C14.66&layer=mapnik&marker=14.5863%2C121.1753"
+                  className="h-full w-full border-0"
+                  loading="lazy"
+                />
+              </div>
+
+              <div className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center">
+                <div className="text-xs text-[#48545A]">
+                  <p className="font-bold text-[#111517]">{SHOP_INFO.operatingHours}</p>
+                  <p className="mt-0.5">{SHOP_INFO.streetAddress}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setServiceMode('Home Service (Metro Manila / Antipolo)')}
+                  className="shrink-0 cursor-pointer border border-[#111517] bg-[#F8FAFB] px-3.5 py-2 text-[11px] font-bold tracking-[0.06em] text-[#111517] uppercase transition-colors hover:border-[#007A7A] hover:text-[#007A7A]"
+                >
+                  Select Home Service
+                </button>
               </div>
             </div>
           </div>

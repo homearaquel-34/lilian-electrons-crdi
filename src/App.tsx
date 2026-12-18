@@ -9,6 +9,9 @@ import { BookingSection } from './components/BookingSection';
 import { Footer } from './components/Footer';
 import { PartsShopPage } from './components/PartsShopPage';
 import { CompletedJobsPage } from './components/CompletedJobsPage';
+import { SymptomCheckerSection } from './components/SymptomCheckerSection';
+import { ProcessFaqSection } from './components/ProcessFaqSection';
+import { MobileActionBar } from './components/MobileActionBar';
 import { SERVICES, type PartItem } from './data/siteData';
 import {
   loadPartsInventory,
@@ -113,6 +116,12 @@ export function App() {
     navigateToHome(`service-${serviceId}`);
   }
 
+  function handleSelectDiagnosis(serviceTitle: string, symptomNote: string) {
+    setPreselectedService(serviceTitle);
+    setPrefilledNotes(symptomNote);
+    navigateToHome('booking');
+  }
+
   function handleSellPartInquiry() {
     setPreselectedService('Quality Diesel Parts Buy & Sell');
     setPrefilledNotes(
@@ -169,12 +178,14 @@ export function App() {
           <main>
             <Hero onRequestQuote={handleRequestQuote} />
             <AboutSection />
+            <SymptomCheckerSection onSelectDiagnosis={handleSelectDiagnosis} />
             <ServicesSection onSelectService={handleSelectService} />
             <ShowcaseSection
               partsCount={parts.length}
               onOpenCompletedJobs={openCompletedJobs}
               onOpenPartsShop={openPartsShop}
             />
+            <ProcessFaqSection />
             <BookingSection
               preselectedService={preselectedService}
               prefilledNotes={prefilledNotes}
@@ -188,6 +199,8 @@ export function App() {
           onOpenCompletedJobs={openCompletedJobs}
         />
       </div>
+
+      <MobileActionBar onRequestQuote={handleRequestQuote} />
     </div>
   );
 }
